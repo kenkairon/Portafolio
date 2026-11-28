@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV - {{ header.nombre }} {{ header.primer_apellido }}</title>
+    <meta name="description" content="{{ header.cargo_profesional }} - {{ header.nombre }} {{ header.primer_apellido }}">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        html { scrollbar-width: thin; scrollbar-color: #444 #1e1e1e; }
+        body { font-family: 'Poppins', sans-serif; }
+        header {
+            background: linear-gradient(to bottom, #1e1e1e, #2d2d2d);
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-weight: 600;
+            color: #dcdcdc;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+            padding: 1px;
+            border-bottom: 2px solid #007acc;
+        }
+        .sin-estilo { text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4); }
+        .icon-text { display: inline-flex; align-items: center; }
+        .fab, .fas, .bi:not(.sin-estilo) { vertical-align: middle; margin-right: 0.5rem; }
+        .text-light { line-height: 1.5; }
+        .certificacion-img { width: 100px; height: auto; max-width: 100%; transition: transform 0.2s; }
+        .certificacion-img:hover { transform: scale(1.1); }
+        .certificacion-link { text-decoration: none !important; outline: none !important; }
+        @media (max-width: 480px) { .certificacion-img { width: 80px; } }
+
+        @media print {
+            .no-print { display: none !important; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .card, .list-group-item, .objetivo-profesional { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+
+<body class="container">
+    {% include 'home/_header_cv.html' %}
+
+    <main class="container my-5">
+        {% if primer_objetivo %}
+        {% include 'home/_objetivo_card.html' with objetivo=primer_objetivo %}
+        {% endif %}
+
+        {% include 'home/_proyectos.html' %}
+
+        {% for objetivo in otros_objetivos %}
+        {% include 'home/_objetivo_card.html' %}
+        {% endfor %}
+
+        {% include 'home/_certificaciones.html' %}
+    </main>
+
+    <footer class="text-center py-3 mt-4 text-muted">
+        <small>{{ header.nombre }} {{ header.primer_apellido }}</small>
+    </footer>
+</body>
+</html>

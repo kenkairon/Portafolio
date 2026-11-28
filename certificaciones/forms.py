@@ -22,6 +22,7 @@ class CertificacionForm(forms.ModelForm):
         exclude = ['usuario']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+            'nombre_en': forms.TextInput(attrs={'class': 'form-control'}),
             'imagen': forms.ClearableFileInput(attrs={'class': 'form-control-file'}),
             'enlace': forms.URLInput(attrs={'class': 'form-control'}),
         }

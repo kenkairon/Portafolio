@@ -1,23 +1,21 @@
-from django.shortcuts import render
-from headerProfesional.models import Header
-from objetivo.models import ObjetivoProfesional
-from proyectos.models import Proyecto
-from certificaciones.models import Certificacion
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
+from django.shortcuts import render
+from django.template.loader import render_to_string
+
+from .cv import construir_contexto_cv, contexto_para_exportar
+
 
 @login_required
 def home(request):
-    usuario = request.user
+    return render(request, 'home/home.html', construir_contexto_cv(request.user))
 
-    header = Header.objects.filter(usuario=usuario).first()  # si tenés uno por usuario
-    objetivos = ObjetivoProfesional.objects.filter(usuario=request.user).order_by('orden')
-    proyectos = Proyecto.objects.filter(usuario=usuario, estado='completado')
-    certificaciones = Certificacion.objects.filter(usuario=usuario)
 
-    context = {
-        'header': header,
-        'objetivos': objetivos,
-        'proyectos': proyectos,
-        'certificaciones': certificaciones,
-    }
-    return render(request, 'home/home.html', context)
+@login_required
+def exportar_html(request):
+    """Descarga el CV como un único index.html listo para subir a GitHub Pages."""
+    html = render_to_string('home/cv_estatico.html', contexto_para_exportar(request.user))
+    response = HttpResponse(html, content_type='text/html; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="index.html"'
+    return response
+

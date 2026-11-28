@@ -560,3 +560,28 @@ footer .wrapper {
     height: 32px;
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
 }
+
+/* ===== Impresión (botón "Imprimir" del CV) ===== */
+@media print {
+
+    .no-print,
+    nav.navbar,
+    footer,
+    #chat-toggle-btn,
+    #whatsapp-widget,
+    .ir-arriba,
+    #message-container {
+        display: none !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .card,
+    .list-group-item,
+    .objetivo-profesional {
+        page-break-inside: avoid;
+    }
+}

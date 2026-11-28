@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.views.decorators.http import require_POST
 
 @login_required
 def mostrar_header(request):
@@ -69,36 +70,63 @@ def lista_habilidades(request):
 
     return render(request, 'habilidades/lista.html', {'habilidades': habilidades})
 
+
+@login_required
+@require_POST
+def cambiar_estado_habilidad(request, pk):
+    # Buscar la habilidad del usuario autenticado
+    habilidad = get_object_or_404(
+        Habilidad,
+        pk=pk,
+        usuario=request.user
+    )
+
+    # Cambiar el estado
+    habilidad.activa = not habilidad.activa
+    habilidad.save()
+
+    # Mostrar mensaje según el nuevo estado
+    if habilidad.activa:
+        messages.success(
+            request,
+            f'La habilidad "{habilidad.nombre}" está activa.'
+        )
+    else:
+        messages.success(
+            request,
+            f'La habilidad "{habilidad.nombre}" ha sido desactivada.'
+        )
+
+    return redirect('lista_habilidades')
+
+
 @login_required
 def crear_habilidad(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         form = HabilidadForm(request.POST, user=request.user)
         if form.is_valid():
             habilidad = form.save(commit=False)
             habilidad.usuario = request.user
-            try:
-                habilidad.save()
-                return redirect('lista_habilidades')
-            except ValidationError as e:
-                # Agrega los errores al formulario para que se muestren en el template
-                form.add_error(None, e)  # 'None' se usa para errores generales (non_field_errors)
+            habilidad.save()
+            messages.success(request, f'Habilidad "{habilidad.nombre}" creada correctamente.')
+            return redirect("lista_habilidades")
     else:
         form = HabilidadForm(user=request.user)
+    return render(request, "habilidades/form.html", {"form": form})
 
-    return render(request, 'habilidades/form.html', {'form': form})
 
 @login_required
 def editar_habilidad(request, pk):
     habilidad = get_object_or_404(Habilidad, pk=pk, usuario=request.user)
-    if request.method == 'POST':
+    if request.method == "POST":
         form = HabilidadForm(request.POST, instance=habilidad, user=request.user)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Habilidad "{habilidad.nombre}" editada correctamente.')
-            return redirect('lista_habilidades')
+            messages.success(request, f'Habilidad "{habilidad.nombre}" actualizada correctamente.')
+            return redirect("lista_habilidades")
     else:
         form = HabilidadForm(instance=habilidad, user=request.user)
-    return render(request, 'habilidades/form.html', {'form': form})
+    return render(request, "habilidades/form.html", {"form": form})
 
 @login_required
 def eliminar_habilidad(request, pk):

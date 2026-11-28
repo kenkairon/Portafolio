@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 class Certificacion(models.Model):
     usuario = models.ForeignKey(User, on_delete=models.CASCADE)
     nombre = models.CharField(max_length=100)
+    nombre_en = models.CharField('Nombre (inglés)', max_length=100, blank=True, default='')
     imagen = models.ImageField(upload_to='certificaciones/')
     enlace = models.URLField(blank=True)
     fecha_inicio = models.DateField(null=True, blank=True)

@@ -1,0 +1,82 @@
+<header class="bg-primary text-white text-center py-5 elegant-gradient-border">
+    <div class="no-print mb-3">
+        {% if not estatico %}
+        <a href="{% url 'generar_pdf' %}" class="btn btn-primary">
+            <i class="bi bi-file-earmark-pdf"></i> Descargar CV (PDF)
+        </a>
+        <a href="{% url 'generar_pdf_en' %}" class="btn btn-primary">
+            <i class="bi bi-file-earmark-pdf"></i> Download CV (English)
+        </a>
+        <a href="{% url 'exportar_html' %}" class="btn btn-outline-light">
+            <i class="bi bi-filetype-html"></i> Descargar HTML
+        </a>
+        {% endif %}
+        <button type="button" class="btn btn-outline-light" onclick="window.print()">
+            <i class="bi bi-printer"></i> Imprimir
+        </button>
+    </div>
+
+    <h1 class="sin-estilo">{{ header.nombre }} {{ header.segundo_nombre }}
+        {{ header.primer_apellido }} {{ header.segundo_apellido }}</h1>
+
+    {% if estatico %}
+        {% if foto_src %}
+        <img src="{{ foto_src }}" class="rounded-circle img-fluid" width="200" height="200" alt="Foto de perfil">
+        {% endif %}
+    {% elif header.imagen %}
+    <img src="{{ header.imagen.url }}" class="rounded-circle img-fluid" width="200" height="200" alt="Foto de perfil">
+    {% endif %}
+
+    <section class="py-5 bg-dark text-white">
+        <div class="container">
+            <div class="text-center p-4 border border-secondary rounded">
+                <!-- Pantallas SM en adelante (≥576px) -->
+                <h4 class="font-weight-bold mb-3 display-4 d-none d-sm-block">
+                    <i class="bi bi-code-slash text-light mr-2 d-none d-sm-inline"></i>
+                    {{ header.cargo_profesional }}
+                </h4>
+
+                <!-- Pantallas XS (<576px) -->
+                <h5 class="font-weight-bold mb-3 h6 d-block d-sm-none text-light">
+                    <i class="bi bi-code-slash text-light mr-2"></i>
+                    {{ header.cargo_profesional }}
+                </h5>
+                <p class="text-light fs-5">
+                    {% for habilidad in habilidades %}
+                        <span class="icon-text mr-2 d-inline-flex align-items-center">
+                            <i class="{{ habilidad.icono.clase_css }} mr-1"></i>
+                            {{ habilidad.nombre }}
+                        </span>{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Contacto: Email, LinkedIn, GitHub, Teléfono -->
+        <div class="mt-4 d-flex flex-wrap justify-content-center">
+            {% if header.email %}
+            <a href="mailto:{{ header.email }}" class="text-white text-decoration-none d-flex align-items-center m-2">
+                <i class="bi bi-envelope-fill mr-2"></i>{{ header.email }}
+            </a>
+            {% endif %}
+            {% if header.linkedin %}
+            <a href="{{ header.linkedin }}" target="_blank" rel="noopener"
+                class="text-white text-decoration-none d-flex align-items-center m-2">
+                <i class="bi bi-linkedin mr-2"></i>LinkedIn
+            </a>
+            {% endif %}
+            {% if header.github %}
+            <a href="{{ header.github }}" target="_blank" rel="noopener"
+                class="text-white text-decoration-none d-flex align-items-center m-2">
+                <i class="bi bi-github mr-2"></i>GitHub
+            </a>
+            {% endif %}
+            {% if header.telefono %}
+            <a href="https://wa.me/{{ header.telefono|cut:'+'|cut:' ' }}" target="_blank" rel="noopener"
+                class="text-white text-decoration-none d-flex align-items-center m-2">
+                <i class="bi bi-whatsapp mr-2"></i>WhatsApp
+            </a>
+            {% endif %}
+        </div>
+    </section>
+</header>

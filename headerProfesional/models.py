@@ -15,6 +15,9 @@ class Habilidad(models.Model):
     nombre = models.CharField(max_length=100)
     nivel = models.CharField(max_length=50, choices=NIVEL_CHOICES, blank=True, default='')
     icono = models.ForeignKey(Icono, on_delete=models.CASCADE)
+    
+     # Nuevo campo para activar o desactivar la habilidad
+    activa = models.BooleanField(default=True)
 
     def __str__(self):
         return self.nombre
@@ -46,6 +49,7 @@ class Header(models.Model):
     primer_apellido = models.CharField(max_length=100, default='Apellido')
     segundo_apellido = models.CharField(max_length=100, blank=True, default='')
     cargo_profesional = models.CharField(max_length=200, default='Desarrollador Web')
+    cargo_profesional_en = models.CharField('Cargo profesional (inglés)', max_length=200, blank=True, default='')
     imagen = models.ImageField(upload_to='headers/', blank=True, null=True)
 
 

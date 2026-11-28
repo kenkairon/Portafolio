@@ -6,6 +6,9 @@ class Proyecto(models.Model):
     usuario = models.ForeignKey(User, on_delete=models.CASCADE)
     titulo = models.CharField(max_length=200)
     descripcion = models.TextField()
+    titulo_en = models.CharField('Título (inglés)', max_length=200, blank=True, default='')
+    descripcion_en = models.TextField('Descripción (inglés)', blank=True, default='')
+    enlace = models.URLField('Enlace del proyecto', max_length=300, blank=True, default='')
     fecha_inicio = models.DateField()
     fecha_finalizacion = models.DateField()
     estado = models.CharField(max_length=50, choices=[

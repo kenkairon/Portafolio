@@ -1,157 +1,75 @@
-{% load text_filters %}
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
-    <title>CV - {{ header.nombre }} {{ header.primer_apellido }}</title>
+    <title>CV - {{ header.nombre }} {{ header.segundo_nombre }} {{ header.primer_apellido }} {{ header.segundo_apellido }}</title>
     <style>
-        body {
-            font-family: DejaVu Sans, sans-serif;
-            font-size: 12px;
-            line-height: 1.5;
-            /* mejor interlineado */
-            color: #000;
-            margin: 30px;
-        }
-
-        h1,
-        h2 {
-            font-size: 16px;
-            margin-bottom: 8px;
-        }
-
-        h1 {
-            text-transform: uppercase;
-            text-align: center;
-            margin-bottom: 15px;
-        }
-
-        p {
-            margin: 6px 0;
-        }
-
-        .info-contacto {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .info-contacto p {
-            margin: 3px 0;
-        }
-
-        .section {
-            margin-top: 25px;
-        }
-
-        .cert {
-            margin-left: 20px;
-            margin-bottom: 10px;
-        }
-
-        .margen-inicial {
-            text-indent: 20px;
-        }
-
-        ul {
-            margin-left: 20px;
-            padding-left: 10px;
-            margin-top: 5px;
-            margin-bottom: 5px;
-        }
-
-        li {
-            margin-bottom: 1px;
-            /* Espacio reducido entre elementos */
-            line-height: 1.1;
-            /* Compacta la altura de línea */
-        }
-
-        a {
-            color: #000;
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .habilidades {
-            font-size: 11px;
-            color: #333;
-            margin-top: 6px;
-        }
+        @page { size: A4; margin: 1.8cm 1.8cm; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 11px; line-height: 1.45; color: #000; }
+        h1 { font-size: 20px; margin: 0 0 6px 0; }
+        h2 { -pdf-keep-with-next: true; font-size: 13px; margin: 16px 0 5px 0; padding-bottom: 2px; border-bottom: 1px solid #000; text-transform: uppercase; }
+        h3 { -pdf-keep-with-next: true; font-size: 11px; margin: 8px 0 1px 0; }
+        p { margin: 3px 0; -pdf-keep-with-next: false; }
+        ul { margin: 3px 0 3px 0; padding-left: 14px; }
+        li { margin: 0 0 2px 0; }
+        .centro { text-align: center; }
+        .primer-objetivo { padding-top: 14px; }  
+        .habilidades { margin: 6px 0; }
+        a { color: #000; text-decoration: none; }
     </style>
+    
 </head>
-
 <body>
 
+    <!-- Datos de contacto (texto plano, una línea por dato) -->
+    <div class="centro">
     <h1>{{ header.nombre }} {{ header.segundo_nombre }} {{ header.primer_apellido }} {{ header.segundo_apellido }}</h1>
-
-    <div class="info-contacto">
-        <p><strong>Cargo profesional:</strong> {{ header.cargo_profesional }}</p>
-
-        <p class="habilidades">
-            {% for habilidad in habilidades_lista %}
-            <span>
-                <i class="{{ habilidad.icono.clase_css }}"></i> <strong>{{ habilidad.nombre }}</strong>
-            </span>{% if not forloop.last %} | {% endif %}
-            {% endfor %}
-        </p>
-
-        <p><strong>Email:</strong> {{ header.email }}</p>
-        <p><strong>Teléfono:</strong> {{ header.telefono }}</p>
-        <p><strong>LinkedIn:</strong> {{ header.linkedin }}</p>
-        <p><strong>GitHub:</strong> {{ header.github }}</p>
+    <p><strong>{{ etq.cargo }}:</strong> {{ header.cargo_pdf }}</p>
+    {% if habilidades %}
+    <p class="habilidades">{% for habilidad in habilidades %}{{ habilidad.nombre }}{% if not forloop.last %} | {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if header.email %}<p><strong>{{ etq.email }}:</strong> {{ header.email }}</p>{% endif %}
+    {% if header.telefono %}<p><strong>{{ etq.telefono }}:</strong> {{ header.telefono }}</p>{% endif %}
+    {% if header.linkedin %}<p><strong>LinkedIn:</strong> {{ header.linkedin }}</p>{% endif %}
+    {% if header.github %}<p><strong>GitHub:</strong> {{ header.github }}</p>{% endif %}
     </div>
 
-    <div class="section">
-        {% for objetivo in objetivos %}
-        <h2>{{ objetivo.titulo }}</h2>
+    <!-- 1. Primer objetivo -->
+    {% if primer_objetivo %}
+    {% include 'certificaciones/_objetivo_pdf.html' with objetivo=primer_objetivo %}
+    {% endif %}
 
-        {% if objetivo.modo_presentacion == 'parrafo' %}
-        {% for linea in objetivo.descripcion|splitlines %}
-        <p class="margen-inicial">{{ linea }}</p>
-        {% endfor %}
-        {% elif objetivo.modo_presentacion == 'lista' %}
-        <ul>
-            {% for linea in objetivo.descripcion|splitlines %}
-            <li>{{ linea }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-        {% endfor %}
-    </div>
+    <!-- 2. Experiencia y proyectos -->
+    <h2>{{ etq.experiencia }}</h2>
+    {% for proyecto in proyectos %}
+    <h3>{{ proyecto.titulo_pdf }}</h3>
+    <p>{{ proyecto.descripcion_pdf }}</p>
+    {% if proyecto.enlace %}<p><a href="{{ proyecto.enlace }}">{{ proyecto.enlace }}</a></p>{% endif %}
+    <p>{{ etq.desde }} {{ proyecto.fecha_inicio|date:"F Y" }} {{ etq.hasta }} {{ proyecto.fecha_finalizacion|date:"F Y" }}</p>
+    {% empty %}
+    <p>{{ etq.sin_proyectos }}</p>
+    {% endfor %}
 
-    <div class="section">
-        <h2>Experiencia Laboral</h2>
-        {% for proyecto in proyectos %}
-        <p><strong>{{ proyecto.titulo }}</strong>: {{ proyecto.descripcion }}</p>
-        {% if proyecto.estado|lower == "completado" %}
-        <p><em>Desde {{ proyecto.fecha_inicio|date:"F Y" }} hasta {{ proyecto.fecha_finalizacion|date:"F Y" }}</em></p>
-        {% endif %}
-        {% endfor %}
-    </div>
+    <!-- 3. Segundo objetivo (y siguientes) -->
+    {% for objetivo in otros_objetivos %}
+    {% include 'certificaciones/_objetivo_pdf.html' %}
+    {% endfor %}
 
-    <div class="section">
-        <h2>Certificaciones</h2>
-        {% for cert in certificaciones %}
-        <div class="cert">
-            <p><strong>{{ cert.nombre }}</strong></p>
-
-            {% if cert.fecha_inicio and cert.fecha_finalizacion %}
-            <p><em>Desde {{ cert.fecha_inicio|date:"F Y" }} hasta {{ cert.fecha_finalizacion|date:"F Y" }}</em></p>
-            {% elif cert.fecha_inicio %}
-            <p><em>Desde {{ cert.fecha_inicio|date:"F Y" }}</em></p>
-            {% endif %}
-
-            {% if cert.enlace %}
-            <p><a href="{{ cert.enlace }}" target="_blank">Ver certificación</a></p>
-            {% endif %}
-        </div>
-        {% endfor %}
-    </div>
+    <!-- 4. Certificaciones -->
+    <h2>{{ etq.certificaciones }}</h2>
+    {% for cert in certificaciones %}
+    <h3>{{ cert.nombre_pdf }}</h3>
+    {% if cert.fecha_inicio and cert.fecha_finalizacion %}
+    <p>{{ etq.desde }} {{ cert.fecha_inicio|date:"F Y" }} {{ etq.hasta }} {{ cert.fecha_finalizacion|date:"F Y" }}</p>
+    {% elif cert.fecha_inicio %}
+    <p>{{ etq.desde_solo }} {{ cert.fecha_inicio|date:"F Y" }}</p>
+    {% endif %}
+    {% if cert.enlace %}<p><a href="{{ cert.enlace }}">{{ etq.ver_cert }}</a></p>{% endif %}
+    {% empty %}
+    <p>{{ etq.sin_certs }}</p>
+    {% endfor %}
 
 </body>
+</html>
 
 </html>

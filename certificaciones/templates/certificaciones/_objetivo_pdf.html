@@ -1,0 +1,13 @@
+{% load text_filters %}
+<h2>{{ objetivo.titulo }}</h2>
+{% if objetivo.modo_presentacion == 'lista' %}
+<ul>
+    {% for linea in objetivo.descripcion|splitlines %}
+    {% if linea %}<li>{{ linea }}</li>{% endif %}
+    {% endfor %}
+</ul>
+{% else %}
+{% for linea in objetivo.descripcion|splitlines %}
+{% if linea %}<p>{{ linea }}</p>{% endif %}
+{% endfor %}
+{% endif %}

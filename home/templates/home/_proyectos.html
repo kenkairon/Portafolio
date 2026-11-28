@@ -1,0 +1,38 @@
+<section id="projects" class="my-2">
+    <div class="col-md-12">
+        <div class="card mb-3 text-white rounded-3 shadow-lg"
+            style="background-color: #1E1E1E; border: 1px solid #2D2D30;">
+            <div class="card-header bg-dark rounded-top">
+                <h2 style="font-family: 'Courier New', Courier, monospace; color: #dfe6e3;">
+                    <i class="bi bi-body-text"></i> Proyectos
+                </h2>
+            </div>
+        </div>
+        <div class="list-group">
+            {% for proyecto in proyectos %}
+            <div class="list-group-item flex-column align-items-start">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">
+                        <i class="bi bi-file-earmark-text"></i> {{ proyecto.titulo }}
+                    </h5>
+                    <small><i class="bi bi-clock-history"></i> {{ proyecto.get_estado_display }}</small>
+                </div>
+                <p class="mb-1"><i class="bi bi-info-circle"></i> {{ proyecto.descripcion }}</p>
+                {% if proyecto.enlace %}
+                <p class="mb-1">
+                    <a href="{{ proyecto.enlace }}" target="_blank" rel="noopener">
+                        <i class="bi bi-box-arrow-up-right"></i> Ver proyecto
+                    </a>
+                </p>
+                {% endif %}
+                <small>
+                    <i class="bi bi-calendar-check"></i> Inicio: {{ proyecto.fecha_inicio }} |
+                    <i class="bi bi-calendar-x"></i> Fin: {{ proyecto.fecha_finalizacion }}
+                </small>
+            </div>
+            {% empty %}
+            <div class="list-group-item">Aún no hay proyectos completados.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>

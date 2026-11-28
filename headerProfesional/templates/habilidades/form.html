@@ -60,21 +60,19 @@
     </div>
 </div>
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const select = document.getElementById('{{ form.icono.id_for_label }}');
-        const preview = document.getElementById('icono-preview');
+document.addEventListener('DOMContentLoaded', function () {
+    const select = document.getElementById('{{ form.icono.id_for_label }}');
+    const preview = document.getElementById('icono-preview');
 
-        function updatePreview() {
-            const selectedOption = select.options[select.selectedIndex];
-            const claseCss = selectedOption.textContent.trim(); // Suponiendo que el nombre del icono es la clase
-            preview.innerHTML = `<i class="${claseCss}"></i>`;
-        }
+    function updatePreview() {
+        const selectedOption = select.options[select.selectedIndex];
+        const claseCss = selectedOption ? selectedOption.dataset.clase : '';
+        preview.innerHTML = claseCss ? `<i class="${claseCss}"></i>` : '';
+    }
 
-        select.addEventListener('change', updatePreview);
-
-        // Mostrar ícono al cargar la página si ya hay uno seleccionado
-        if (select.value) updatePreview();
-    });
+    select.addEventListener('change', updatePreview);
+    if (select.value) updatePreview();
+});
 </script>
 
 {% endblock %}

@@ -16,6 +16,19 @@
                 {{ form.descripcion }}
             </div>
             <div class="form-group">
+                {{ form.titulo_en.label_tag }}
+                {{ form.titulo_en }}
+            </div>
+            <div class="form-group">
+                {{ form.descripcion_en.label_tag }}
+                {{ form.descripcion_en }}
+            </div>
+            <div class="form-group">
+                {{ form.enlace.label_tag }}
+                {{ form.enlace }}
+                {{ form.enlace.errors }}
+            </div>
+            <div class="form-group">
                 {{ form.fecha_inicio.label_tag }}
                 {{ form.fecha_inicio }}
             </div>

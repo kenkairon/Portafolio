@@ -1,4 +1,5 @@
 from django import forms
+from django.db.models import Q
 from .models import Header
 from .models import Habilidad
 from iconos.models import Icono
@@ -13,6 +14,7 @@ class HeaderForm(forms.ModelForm):
             'primer_apellido': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellido Paterno'}),
             'segundo_apellido': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellido Materno'}),
             'cargo_profesional': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Profesión o Cargo'}),
+            'cargo_profesional_en': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Job title (optional, for the English CV)'}),
             'imagen': forms.ClearableFileInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico'}),
             'linkedin': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'Perfil de LinkedIn'}),
@@ -21,37 +23,38 @@ class HeaderForm(forms.ModelForm):
            
         }
 
+class IconoSelect(forms.Select):
+    """Select que agrega data-clase con la clase CSS, para la vista previa en JS."""
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        if value:
+            try:
+                icono = Icono.objects.get(pk=value.value)
+                option["attrs"]["data-clase"] = icono.clase_css
+            except Icono.DoesNotExist:
+                pass
+        return option
+
+
 class HabilidadForm(forms.ModelForm):
     class Meta:
         model = Habilidad
-        exclude = ['usuario']
-        fields = ['nombre', 'nivel', 'icono']
+        fields = ["nombre", "nivel", "icono"]
         widgets = {
-            'nombre': forms.TextInput(attrs={
-                'class': 'form-control col-6',
-                'placeholder': 'Ej:Ingrese una habilidad que lo destaque',
-                'maxlength': '50',
-                'aria-label': 'Nombre de la habilidad'
-            }),
-            'nivel': forms.Select(attrs={
-                'class': 'form-select',
-                'aria-label': 'Selecciona el nivel de habilidad'
-            }),
-            'icono': forms.Select(attrs={
-                'class': 'form-select',
-                'aria-label': 'Selecciona un ícono representativo'
-            }),
+            "nombre": forms.TextInput(attrs={"class": "form-control"}),
+            "nivel": forms.Select(attrs={"class": "form-select"}),
+            "icono": IconoSelect(attrs={"class": "form-select"}),
         }
 
-    def clean_nombre(self):
-        nombre = self.cleaned_data['nombre'].strip()
-        if len(nombre) < 3:
-            raise forms.ValidationError("El nombre debe tener al menos 3 caracteres.")
-        return nombre.capitalize()
-
-    def __init__(self, *args, **kwargs):
-        user = kwargs.pop('user', None)  # obtener usuario que se pasa desde la vista
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
 
-        if user:
-            self.fields['icono'].queryset = Icono.objects.filter(usuario=user)
+        # Solo iconos marcados como favoritos por este usuario
+        filtro = Q(iconofavorito__usuario=user) if user else Q(pk__in=[])
+
+        # Si estamos editando y el icono actual ya no es favorito, igual se muestra
+        if self.instance.pk and self.instance.icono_id:
+            filtro |= Q(pk=self.instance.icono_id)
+
+        self.fields["icono"].queryset = Icono.objects.filter(filtro).distinct().order_by("nombre")
+        self.fields["icono"].empty_label = "Selecciona un icono favorito"

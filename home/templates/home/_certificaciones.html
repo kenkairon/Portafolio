@@ -1,0 +1,25 @@
+<section id="skills">
+    <div class="col-md-12">
+        <div class="card mb-3 text-white rounded-3 shadow-lg"
+            style="background-color: #1E1E1E; border: 1px solid #2D2D30;">
+            <div class="card-header bg-dark rounded-top">
+                <h2 style="font-family: 'Courier New', Courier, monospace; color: #dfe6e3;">
+                    <i class="bi bi-mortarboard"></i> Certificaciones y Bootcamps
+                </h2>
+            </div>
+            <div class="card-body bg-light text-dark rounded-bottom">
+                <div class="container-fluid p-2 text-center" style="font-family: 'Fira Code', monospace;">
+                    {% for cert in certificaciones %}
+                    {% if cert.enlace %}<a href="{{ cert.enlace }}" target="_blank" rel="noopener" class="certificacion-link">{% endif %}
+                        <img src="{% if estatico %}{{ cert.src }}{% else %}{{ cert.imagen.url }}{% endif %}"
+                            alt="{{ cert.nombre }}" class="certificacion-img"
+                            style="width: 100px; height: auto; margin: 10px;">
+                    {% if cert.enlace %}</a>{% endif %}
+                    {% empty %}
+                    <p>No hay certificaciones cargadas.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

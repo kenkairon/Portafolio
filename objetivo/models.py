@@ -34,3 +34,4 @@ class ObjetivoProfesional(models.Model):
     class Meta:
         ordering = ['orden']
 
+

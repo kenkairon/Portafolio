@@ -10,4 +10,6 @@ urlpatterns = [
     path('habilidades/crear/', views.crear_habilidad, name='crear_habilidad'),
     path('habilidades/editar/<int:pk>/', views.editar_habilidad, name='editar_habilidad'),
     path('habilidades/eliminar/<int:pk>/', views.eliminar_habilidad, name='eliminar_habilidad'),
+    path('habilidades/<int:pk>/cambiar-estado/',views.cambiar_estado_habilidad,name='cambiar_estado_habilidad'
+    ),
 ]

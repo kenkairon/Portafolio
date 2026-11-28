@@ -120,3 +120,26 @@ Los tests se ejecutan automáticamente mediante CI/CD en GitHub Actions.
 
 ---
 
+## 📄 Descargas del CV (PDF / HTML / Imprimir)
+Desde el `home` (usuario con sesión iniciada):
+- **Descargar CV (PDF)** → `certificaciones/certificaciones/pdf/`
+- **Descargar HTML** → `home/exportar-html/` genera un único `index.html` con las imágenes incrustadas.
+- **Imprimir** → usa el diálogo de impresión del navegador (oculta menú, footer y widget de WhatsApp).
+
+Orden de secciones (web, PDF y HTML): Primer objetivo → Proyectos → Segundo objetivo (y siguientes) → Certificaciones.
+El orden de los objetivos se define con el campo `orden` de cada objetivo.
+
+### Publicar en GitHub Pages (manual)
+1. Descarga el HTML y renómbralo/déjalo como `index.html`.
+2. Súbelo a la raíz de un repositorio (por ejemplo `usuario.github.io`).
+3. En el repo: *Settings → Pages → Deploy from a branch → main / (root)*.
+
+### CV en inglés
+Cada objetivo, proyecto, certificación y el header tienen un campo opcional **(inglés)**. El PDF en inglés usa esos campos y, si uno está vacío, el texto en español.
+Para rellenarlos automáticamente (requiere internet, `pip install deep-translator`):
+```
+python manage.py traducir_cv --usuario TU_USUARIO --dry-run   # solo muestra
+python manage.py traducir_cv --usuario TU_USUARIO             # guarda (no pisa lo ya escrito)
+python manage.py traducir_cv --usuario TU_USUARIO --forzar    # sobrescribe todo
+```
+Revisa siempre el PDF en inglés después: la traducción automática puede fallar con términos técnicos.
